@@ -1,14 +1,19 @@
+import os
+import numpy as np
 import pandas as pd
 from pathlib import Path
+from dotenv import load_dotenv
 from pymongo import MongoClient
 from pymongo.collection import Collection
-import numpy as np
+
+
+load_dotenv()
 
 
 RAW_DATA_PATH = Path("data/raw/healthcare_dataset.csv")
 PROCESSED_DATA_PATH = Path("data/processed/healthcare_dataset_clean.csv")
 
-MONGO_URI = "mongodb://admin:admin_password@localhost:27017/?authSource=admin"
+MONGO_URI = os.getenv("MONGO_URI")
 DATABASE_NAME = "medical_db"
 COLLECTION_NAME = "patients"
 
@@ -81,6 +86,9 @@ def save_clean_data(df: pd.DataFrame, output_path: Path) -> None:
 
 def connect_to_mongodb() -> Collection:
     """Se connecte à MongoDB et retourne la collection patients."""
+    if not MONGO_URI:
+        raise ValueError("La variable MONGO_URI est absente du fichier .env")
+
     client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000)
     database = client[DATABASE_NAME]
     collection = database[COLLECTION_NAME]
