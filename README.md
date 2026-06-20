@@ -105,7 +105,19 @@ pandas
 pymongo
 python-dotenv
 ```
+### Configuration des variables d'environnement
 
+Le projet utilise un fichier `.env` pour stocker les identifiants MongoDB et Mongo Express.
+
+Créer le fichier `.env` à partir du modèle :
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Le fichier `.env` n'est pas versionné dans Git afin d'éviter d'exposer des identifiants sensibles.
+
+Le fichier `.env.example` sert uniquement de modèle.
 ---
 
 ## 7. Lancement de MongoDB avec Docker Compose
