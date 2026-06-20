@@ -2,7 +2,7 @@
 
 ## 1. Contexte du projet
 
-Ce projet a pour objectif de mettre en place un système de stockage NoSQL sécurisé et performant pour des données médicales.
+Ce projet a pour objectif de mettre en place un système de stockage NoSQL sécurisé, maintenable et performant pour des données médicales.
 
 Le dataset utilisé contient des données synthétiques de santé : patients, admissions hospitalières, médecins, hôpitaux, assurances, traitements et résultats de tests.
 
@@ -14,16 +14,20 @@ L'objectif principal est de migrer ces données depuis un fichier CSV vers une b
 
 Les objectifs du projet sont les suivants :
 
-- lire un fichier CSV contenant des données médicales ;
-- contrôler la qualité des données ;
-- supprimer les doublons ;
-- nettoyer les noms de colonnes ;
-- convertir les colonnes de dates ;
-- migrer les données nettoyées vers MongoDB ;
-- lancer MongoDB dans un conteneur Docker ;
-- visualiser les données avec Mongo Express ;
-- documenter le schéma de la base ;
-- mettre en place une authentification MongoDB simple.
+* lire un fichier CSV contenant des données médicales ;
+* contrôler la qualité des données ;
+* supprimer les doublons ;
+* nettoyer les noms de colonnes ;
+* convertir les colonnes de dates ;
+* migrer les données nettoyées vers MongoDB ;
+* lancer MongoDB dans un conteneur Docker ;
+* visualiser les données avec Mongo Express ;
+* documenter le schéma de la base ;
+* mettre en place une authentification MongoDB ;
+* créer des rôles utilisateurs avec des droits séparés ;
+* documenter les contrôles de sécurité ;
+* documenter la sauvegarde et la restauration ;
+* vérifier l'utilisation des index pour les performances.
 
 ---
 
@@ -39,34 +43,45 @@ projet5_mongodb_medical/
 │       └── healthcare_dataset_clean.csv
 │
 ├── docs/
-│   └── schema_base.md
+│   ├── schema_base.md
+│   ├── controle_roles.md
+│   ├── sauvegarde_restauration.md
+│   └── controle_performances_index.md
+│
+├── mongo-init/
+│   └── init-users.js
+│
+├── presentation/
 │
 ├── scripts/
 │   └── migrate.py
 │
-├── mongo-init/
-│
-├── presentation/
-│
 ├── docker-compose.yml
 ├── requirements.txt
 ├── README.md
+├── .env.example
 └── .gitignore
 ```
+
+Le fichier `.env` est utilisé localement mais n'est pas versionné dans Git.
+
+Le dossier `backups/` est également ignoré par Git afin d'éviter de versionner des sauvegardes de base de données.
 
 ---
 
 ## 4. Technologies utilisées
 
-| Technologie | Utilité |
-|---|---|
-| Python | Lecture, nettoyage et migration des données |
-| Pandas | Manipulation du fichier CSV |
-| PyMongo | Connexion et insertion des données dans MongoDB |
-| MongoDB | Base de données NoSQL orientée documents |
-| Mongo Express | Interface web pour visualiser MongoDB |
-| Docker | Conteneurisation des services |
-| Docker Compose | Lancement de MongoDB et Mongo Express |
+| Technologie    | Utilité                                         |
+| -------------- | ----------------------------------------------- |
+| Python         | Lecture, nettoyage et migration des données     |
+| Pandas         | Manipulation du fichier CSV                     |
+| PyMongo        | Connexion et insertion des données dans MongoDB |
+| python-dotenv  | Chargement des variables d'environnement        |
+| MongoDB        | Base de données NoSQL orientée documents        |
+| Mongo Express  | Interface web pour visualiser MongoDB           |
+| Docker         | Conteneurisation des services                   |
+| Docker Compose | Lancement de MongoDB et Mongo Express           |
+| Git            | Versionnement du projet                         |
 
 ---
 
@@ -74,10 +89,10 @@ projet5_mongodb_medical/
 
 Avant de lancer le projet, il faut installer :
 
-- Python 3.11 ou supérieur ;
-- Docker Desktop ;
-- Git ;
-- Visual Studio Code.
+* Python 3.11 ou supérieur ;
+* Docker Desktop ;
+* Git ;
+* Visual Studio Code.
 
 Vérifier les installations :
 
@@ -105,7 +120,10 @@ pandas
 pymongo
 python-dotenv
 ```
-### Configuration des variables d'environnement
+
+---
+
+## 7. Configuration des variables d'environnement
 
 Le projet utilise un fichier `.env` pour stocker les identifiants MongoDB et Mongo Express.
 
@@ -118,9 +136,31 @@ Copy-Item .env.example .env
 Le fichier `.env` n'est pas versionné dans Git afin d'éviter d'exposer des identifiants sensibles.
 
 Le fichier `.env.example` sert uniquement de modèle.
+
+Exemple de variables utilisées :
+
+```text
+MONGO_ROOT_USERNAME=admin
+MONGO_ROOT_PASSWORD=admin_password
+MONGO_DATABASE=medical_db
+
+MONGO_EXPRESS_USERNAME=admin
+MONGO_EXPRESS_PASSWORD=admin_password
+
+MONGO_MIGRATOR_USERNAME=migrator
+MONGO_MIGRATOR_PASSWORD=migrator_password
+
+MONGO_READER_USERNAME=reader
+MONGO_READER_PASSWORD=reader_password
+
+MONGO_URI=mongodb://migrator:migrator_password@localhost:27017/medical_db?authSource=medical_db
+```
+
+L'utilisateur `migrator` est utilisé par le script Python pour insérer les données dans MongoDB.
+
 ---
 
-## 7. Lancement de MongoDB avec Docker Compose
+## 8. Lancement de MongoDB avec Docker Compose
 
 Lancer les services :
 
@@ -143,7 +183,7 @@ projet5_mongo_express
 
 ---
 
-## 8. Accès à Mongo Express
+## 9. Accès à Mongo Express
 
 Mongo Express est disponible dans le navigateur à l'adresse suivante :
 
@@ -151,16 +191,20 @@ Mongo Express est disponible dans le navigateur à l'adresse suivante :
 http://localhost:8081
 ```
 
-Identifiants :
+Identifiants utilisés en local :
 
 ```text
 Username : admin
 Password : admin_password
 ```
 
+Ces identifiants sont définis dans le fichier `.env`.
+
+Mongo Express permet de visualiser la base MongoDB, les collections et les documents insérés.
+
 ---
 
-## 9. Migration des données
+## 10. Migration des données
 
 Le script de migration se trouve dans :
 
@@ -191,7 +235,7 @@ Le script effectue les étapes suivantes :
 
 ---
 
-## 10. Résultat de la migration
+## 11. Résultat de la migration
 
 Le fichier brut contient :
 
@@ -225,7 +269,7 @@ patients
 
 ---
 
-## 11. Schéma de la base MongoDB
+## 12. Schéma de la base MongoDB
 
 Le schéma de la base est documenté dans :
 
@@ -263,11 +307,11 @@ test_results
 
 ---
 
-## 12. Authentification MongoDB
+## 13. Authentification MongoDB
 
-MongoDB est lancé avec un utilisateur administrateur défini dans le fichier `docker-compose.yml`.
+MongoDB est lancé avec un utilisateur administrateur défini à partir des variables d'environnement.
 
-Identifiants MongoDB :
+Exemple d'identifiants administrateur utilisés en local :
 
 ```text
 Utilisateur : admin
@@ -275,29 +319,59 @@ Mot de passe : admin_password
 Base d'authentification : admin
 ```
 
+L'utilisateur administrateur est réservé à l'administration de MongoDB.
+
+Le script Python utilise un utilisateur dédié à la migration :
+
+```text
+Utilisateur : migrator
+Rôle : readWrite
+Base d'authentification : medical_db
+```
+
 URI de connexion utilisée par le script Python :
 
 ```text
-mongodb://admin:admin_password@localhost:27017/?authSource=admin
+mongodb://migrator:migrator_password@localhost:27017/medical_db?authSource=medical_db
+```
+
+Dans le projet, cette URI est chargée depuis le fichier `.env` grâce à la variable :
+
+```text
+MONGO_URI
+```
+
+Cela évite d'écrire directement les identifiants dans le code Python et permet d'utiliser un utilisateur dédié à la migration.
+
+---
+
+## 14. Rôles utilisateurs
+
+Le projet utilise plusieurs utilisateurs MongoDB afin de limiter les droits selon les usages.
+
+| Utilisateur | Rôle MongoDB   | Description                                                     |
+| ----------- | -------------- | --------------------------------------------------------------- |
+| admin       | administrateur | Utilisateur réservé à l'administration de MongoDB               |
+| migrator    | readWrite      | Utilisateur utilisé pour exécuter la migration des données      |
+| reader      | read           | Utilisateur utilisé pour consulter les données en lecture seule |
+
+Les utilisateurs `migrator` et `reader` sont créés automatiquement au démarrage de MongoDB grâce au fichier :
+
+```text
+mongo-init/init-users.js
+```
+
+Cette séparation des rôles permet d'appliquer le principe de moindre privilège.
+
+Les contrôles des rôles sont documentés dans :
+
+```text
+docs/controle_roles.md
 ```
 
 ---
 
-## 13. Rôles utilisateurs
-
-Dans cette première version, un utilisateur administrateur est utilisé pour initialiser et gérer la base.
-
-| Rôle | Description |
-|---|---|
-| admin | Peut administrer MongoDB, créer des bases, écrire et lire les données |
-| migrator | Rôle prévu pour exécuter uniquement la migration |
-| reader | Rôle prévu pour consulter les données en lecture seule |
-
-Amélioration prévue : créer des utilisateurs séparés pour limiter les droits selon les usages.
-
----
-
-## 14. Index créés
+## 15. Index créés
 
 Le script crée des index sur les champs suivants :
 
@@ -310,14 +384,57 @@ db.patients.createIndex({ hospital: 1 })
 
 Ces index permettent d'améliorer les performances des recherches fréquentes.
 
+Le contrôle de performance a confirmé l'utilisation de l'index `medical_condition_1` avec un plan d'exécution de type `IXSCAN`.
+
+Le contrôle des index est documenté dans :
+
+```text
+docs/controle_performances_index.md
+```
+
 ---
 
-## 15. Commandes utiles
+## 16. Sauvegarde et restauration
+
+Une procédure de sauvegarde et de restauration MongoDB est documentée dans :
+
+```text
+docs/sauvegarde_restauration.md
+```
+
+La sauvegarde est réalisée avec `mongodump`.
+
+La restauration est réalisée avec `mongorestore`.
+
+Le dossier local utilisé pour les sauvegardes est :
+
+```text
+backups/
+```
+
+Ce dossier est ignoré par Git afin d'éviter de versionner des fichiers de sauvegarde.
+
+La restauration a été testée avec succès, avec le résultat suivant :
+
+```text
+54 966 documents restaurés
+0 document échoué
+```
+
+---
+
+## 17. Commandes utiles
 
 Arrêter les conteneurs sans supprimer les données :
 
 ```powershell
 docker compose down
+```
+
+Arrêter les conteneurs et supprimer le volume MongoDB :
+
+```powershell
+docker compose down -v
 ```
 
 Relancer les conteneurs :
@@ -332,35 +449,67 @@ Afficher les conteneurs actifs :
 docker ps
 ```
 
+Afficher les logs MongoDB :
+
+```powershell
+docker logs projet5_mongodb
+```
+
+Lancer la migration :
+
+```powershell
+py scripts\migrate.py
+```
+
 Afficher l'état Git :
 
 ```powershell
 git status
 ```
 
+Afficher l'historique Git :
+
+```powershell
+git log --oneline --all
+```
+
 ---
 
-## 16. Limites et améliorations possibles
+## 18. Limites et améliorations possibles
 
 Limites actuelles :
 
-- les identifiants sont écrits directement dans le `docker-compose.yml` ;
-- un seul utilisateur MongoDB est utilisé ;
-- le projet est exécuté localement ;
-- le déploiement cloud n'est pas encore réalisé.
+* le projet est exécuté localement ;
+* les sauvegardes sont déclenchées manuellement ;
+* le déploiement cloud n'est pas encore réalisé ;
+* les tests ne sont pas encore automatisés.
 
 Améliorations possibles :
 
-- utiliser un fichier `.env` pour les identifiants ;
-- créer des rôles MongoDB séparés ;
-- ajouter des tests automatisés ;
-- ajouter une documentation AWS ;
-- préparer un déploiement sur Amazon ECS ou Amazon DocumentDB ;
-- ajouter des sauvegardes automatiques.
+* automatiser les sauvegardes MongoDB ;
+* ajouter des tests automatisés ;
+* ajouter une documentation AWS ;
+* préparer un déploiement sur Amazon ECS ou Amazon DocumentDB ;
+* renforcer la gestion des secrets dans un environnement cloud.
 
 ---
 
-## 17. Auteur
+## 19. Documents de contrôle
+
+Les procédures de contrôle et de maintenance sont documentées dans le dossier `docs`.
+
+| Document                              | Objectif                                               |
+| ------------------------------------- | ------------------------------------------------------ |
+| `docs/schema_base.md`                 | Décrire la structure de la base MongoDB                |
+| `docs/controle_roles.md`              | Vérifier les rôles et droits utilisateurs MongoDB      |
+| `docs/sauvegarde_restauration.md`     | Documenter la sauvegarde et la restauration de la base |
+| `docs/controle_performances_index.md` | Vérifier les index et les performances des requêtes    |
+
+Ces documents permettent de justifier la sécurité, la maintenance et les performances du système de stockage.
+
+---
+
+## 20. Auteur
 
 Projet réalisé dans le cadre du parcours Data Engineer OpenClassrooms.
 
