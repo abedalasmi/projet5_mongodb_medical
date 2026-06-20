@@ -9,8 +9,13 @@ services:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
       MONGO_INITDB_DATABASE: ${MONGO_DATABASE}
+      MONGO_MIGRATOR_USERNAME: ${MONGO_MIGRATOR_USERNAME}
+      MONGO_MIGRATOR_PASSWORD: ${MONGO_MIGRATOR_PASSWORD}
+      MONGO_READER_USERNAME: ${MONGO_READER_USERNAME}
+      MONGO_READER_PASSWORD: ${MONGO_READER_PASSWORD}
     volumes:
       - mongo_data:/data/db
+      - ./mongo-init:/docker-entrypoint-initdb.d:ro
     networks:
       - projet5_network
 
