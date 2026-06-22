@@ -20,6 +20,8 @@ Cette documentation permet de garantir qu'en cas de problème, les données peuv
 | Conteneur MongoDB | `projet5_mongodb` |
 | Interface d'administration | Mongo Express |
 
+Dans les commandes ci-dessous, les mots de passe sont indiqués sous forme de valeurs génériques. Les valeurs réelles sont définies dans le fichier `.env`, qui n'est pas versionné.
+
 ---
 
 ## 3. Création d'un dossier de sauvegarde
@@ -43,7 +45,7 @@ La sauvegarde peut être réalisée avec la commande `mongodump`.
 Commande utilisée dans le conteneur MongoDB :
 
 ```powershell
-docker exec projet5_mongodb mongodump --username admin --password admin_password --authenticationDatabase admin --db medical_db --archive=/tmp/medical_db.archive --gzip
+docker exec projet5_mongodb mongodump --username admin --password <mot_de_passe_admin> --authenticationDatabase admin --db medical_db --archive=/tmp/medical_db.archive --gzip
 ```
 
 Cette commande crée une archive compressée de la base `medical_db` dans le conteneur MongoDB.
@@ -91,7 +93,7 @@ docker cp backups/medical_db.archive projet5_mongodb:/tmp/medical_db.archive
 Puis la base est restaurée avec la commande suivante :
 
 ```powershell
-docker exec projet5_mongodb mongorestore --username admin --password admin_password --authenticationDatabase admin --archive=/tmp/medical_db.archive --gzip --drop
+docker exec projet5_mongodb mongorestore --username admin --password <mot_de_passe_admin> --authenticationDatabase admin --archive=/tmp/medical_db.archive --gzip --drop
 ```
 
 L'option `--drop` permet de supprimer les collections existantes avant restauration afin d'éviter les doublons.
@@ -105,7 +107,7 @@ Après la restauration, il faut vérifier que la collection `patients` contient 
 Commande utilisée :
 
 ```powershell
-docker exec projet5_mongodb mongosh -u reader -p reader_password --authenticationDatabase medical_db medical_db --eval "db.patients.countDocuments()"
+docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db medical_db --eval "db.patients.countDocuments()"
 ```
 
 Résultat attendu :
