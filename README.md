@@ -137,6 +137,8 @@ Le fichier `.env` n'est pas versionné dans Git afin d'éviter d'exposer des ide
 
 Le fichier `.env.example` sert uniquement de modèle.
 
+Les valeurs ci-dessous sont des exemples pour l’environnement local. Elles peuvent être modifiées dans le fichier      `.env` selon le besoin.
+
 Exemple de variables utilisées :
 
 ```text
@@ -167,6 +169,10 @@ Lancer les services :
 ```powershell
 docker compose up -d
 ```
+Dans cette version du projet, Docker Compose permet de lancer MongoDB et Mongo Express. Le script Python de migration est exécuté depuis la machine locale, avec les dépendances indiquées dans `requirements.txt`.
+
+J’ai fait ce choix pour garder une démonstration simple et facile à expliquer. Une amélioration possible serait d’ajouter un service Docker dédié à la migration pour exécuter le script directement dans un conteneur.
+
 
 Vérifier que les conteneurs sont actifs :
 
@@ -479,18 +485,19 @@ git log --oneline --all
 
 Limites actuelles :
 
-* le projet est exécuté localement ;
+* le projet est exécuté en local pour la démonstration ;
 * les sauvegardes sont déclenchées manuellement ;
-* le déploiement cloud n'est pas encore réalisé ;
+* le script Python de migration est lancé depuis la machine locale ;
 * les tests ne sont pas encore automatisés.
 
 Améliorations possibles :
 
+* ajouter un service Docker dédié au script de migration ;
 * automatiser les sauvegardes MongoDB ;
 * ajouter des tests automatisés ;
-* ajouter une documentation AWS ;
-* préparer un déploiement sur Amazon ECS ou Amazon DocumentDB ;
+* préparer une évolution vers un environnement cloud, par exemple avec Amazon ECS pour les conteneurs, Amazon DocumentDB pour une base compatible MongoDB ou Amazon S3 pour stocker les sauvegardes ;
 * renforcer la gestion des secrets dans un environnement cloud.
+
 
 ---
 
