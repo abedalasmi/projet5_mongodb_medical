@@ -1,10 +1,14 @@
 const databaseName = process.env.MONGO_DATABASE || "medical_db";
 
-const migratorUsername = process.env.MONGO_MIGRATOR_USERNAME || "migrator";
-const migratorPassword = process.env.MONGO_MIGRATOR_PASSWORD || "migrator_password";
+const migratorUsername = process.env.MONGO_MIGRATOR_USERNAME;
+const migratorPassword = process.env.MONGO_MIGRATOR_PASSWORD;
 
-const readerUsername = process.env.MONGO_READER_USERNAME || "reader";
-const readerPassword = process.env.MONGO_READER_PASSWORD || "reader_password";
+const readerUsername = process.env.MONGO_READER_USERNAME;
+const readerPassword = process.env.MONGO_READER_PASSWORD;
+
+if (!migratorUsername || !migratorPassword || !readerUsername || !readerPassword) {
+  throw new Error("Variables d'environnement MongoDB manquantes pour créer les utilisateurs.");
+}
 
 db = db.getSiblingDB(databaseName);
 
@@ -14,9 +18,9 @@ db.createUser({
   roles: [
     {
       role: "readWrite",
-      db: databaseName
-    }
-  ]
+      db: databaseName,
+    },
+  ],
 });
 
 db.createUser({
@@ -25,9 +29,9 @@ db.createUser({
   roles: [
     {
       role: "read",
-      db: databaseName
-    }
-  ]
+      db: databaseName,
+    },
+  ],
 });
 
 db.patients.createIndex({ name: 1 });
