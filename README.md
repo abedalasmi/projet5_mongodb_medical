@@ -137,25 +137,25 @@ Le fichier `.env` n'est pas versionné dans Git afin d'éviter d'exposer des ide
 
 Le fichier `.env.example` sert uniquement de modèle.
 
-Les valeurs ci-dessous sont des exemples pour l’environnement local. Elles peuvent être modifiées dans le fichier      `.env` selon le besoin.
+Les valeurs ci-dessous sont des exemples pour l’environnement local. Elles peuvent être modifiées dans le fichier `.env` selon le besoin.
 
 Exemple de variables utilisées :
 
 ```text
 MONGO_ROOT_USERNAME=admin
-MONGO_ROOT_PASSWORD=admin_password
+MONGO_ROOT_PASSWORD=change_me_admin_password
 MONGO_DATABASE=medical_db
 
 MONGO_EXPRESS_USERNAME=admin
-MONGO_EXPRESS_PASSWORD=admin_password
+MONGO_EXPRESS_PASSWORD=change_me_mongo_express_password
 
 MONGO_MIGRATOR_USERNAME=migrator
-MONGO_MIGRATOR_PASSWORD=migrator_password
+MONGO_MIGRATOR_PASSWORD=change_me_migrator_password
 
 MONGO_READER_USERNAME=reader
-MONGO_READER_PASSWORD=reader_password
+MONGO_READER_PASSWORD=change_me_reader_password
 
-MONGO_URI=mongodb://migrator:migrator_password@localhost:27017/medical_db?authSource=medical_db
+MONGO_URI=mongodb://migrator:change_me_migrator_password@localhost:27017/medical_db?authSource=medical_db
 ```
 
 L'utilisateur `migrator` est utilisé par le script Python pour insérer les données dans MongoDB.
@@ -201,7 +201,7 @@ Identifiants utilisés en local :
 
 ```text
 Username : admin
-Password : admin_password
+Password : change_me_mongo_express_password
 ```
 
 Ces identifiants sont définis dans le fichier `.env`.
@@ -321,7 +321,7 @@ Exemple d'identifiants administrateur utilisés en local :
 
 ```text
 Utilisateur : admin
-Mot de passe : admin_password
+Mot de passe : change_me_admin_password
 Base d'authentification : admin
 ```
 
@@ -338,7 +338,7 @@ Base d'authentification : medical_db
 URI de connexion utilisée par le script Python :
 
 ```text
-mongodb://migrator:migrator_password@localhost:27017/medical_db?authSource=medical_db
+mongodb://migrator:change_me_migrator_password@localhost:27017/medical_db?authSource=medical_db
 ```
 
 Dans le projet, cette URI est chargée depuis le fichier `.env` grâce à la variable :
@@ -485,7 +485,7 @@ git log --oneline --all
 
 Limites actuelles :
 
-* le projet est exécuté en local pour la démonstration ;
+* le projet est exécuté localement pour la démonstration ;
 * les sauvegardes sont déclenchées manuellement ;
 * le script Python de migration est lancé depuis la machine locale ;
 * les tests ne sont pas encore automatisés.
