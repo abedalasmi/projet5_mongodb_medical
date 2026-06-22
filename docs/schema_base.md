@@ -22,7 +22,7 @@ Nom de la collection :
 patients
 ```
 
-Chaque ligne du fichier CSV nettoyé sera transformée en un document MongoDB dans la collection `patients`.
+Chaque ligne du fichier CSV nettoyé est transformée en un document MongoDB dans la collection `patients`. Dans ce projet, un document représente une admission médicale associée à un patient.
 
 ## 4. Structure d’un document
 
@@ -89,9 +89,9 @@ Avant l'import dans MongoDB, les opérations suivantes ont été réalisées :
 - conversion des colonnes de dates ;
 - export d'un fichier CSV nettoyé.
 
-## 8. Index prévus
+## 8. Index créés
 
-Des index pourront être ajoutés sur les champs les plus utilisés dans les recherches :
+Des index sont créés sur les champs les plus utilisés dans les recherches :
 
 ```js
 db.patients.createIndex({ name: 1 })
