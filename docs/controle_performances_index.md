@@ -24,11 +24,13 @@ Les index permettent d'accélérer les recherches sur certains champs utilisés 
 | Nombre de documents | `54966` |
 | Conteneur MongoDB | `projet5_mongodb` |
 
+Dans les commandes ci-dessous, les mots de passe sont indiqués sous forme de valeurs génériques. Les valeurs réelles sont définies dans le fichier `.env`, qui n'est pas versionné.
+
 ---
 
-## 3. Index prévus
+## 3. Index créés
 
-Les index suivants sont prévus sur la collection `patients` :
+Les index suivants sont créés sur la collection `patients` :
 
 ```javascript
 db.patients.createIndex({ name: 1 })
@@ -46,7 +48,7 @@ Ces index ont été choisis car ils correspondent à des champs susceptibles d'�
 Commande utilisée :
 
 ```powershell
-docker exec projet5_mongodb mongosh -u reader -p reader_password --authenticationDatabase medical_db medical_db --eval "db.patients.getIndexes()"
+docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db medical_db --eval "db.patients.getIndexes()"
 ```
 
 Résultat attendu :
@@ -71,7 +73,7 @@ Pour vérifier qu'un index est réellement utilisé, une requête a été exécu
 Commande utilisée :
 
 ```powershell
-docker exec projet5_mongodb mongosh -u reader -p reader_password --authenticationDatabase medical_db medical_db --eval "const e = db.patients.find({medical_condition: 'Cancer'}).explain('executionStats'); printjson(e.queryPlanner.winningPlan); print('Documents retournés : ' + e.executionStats.nReturned); print('Documents examinés : ' + e.executionStats.totalDocsExamined);"
+docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db medical_db --eval "const e = db.patients.find({medical_condition: 'Cancer'}).explain('executionStats'); printjson(e.queryPlanner.winningPlan); print('Documents retournés : ' + e.executionStats.nReturned); print('Documents examinés : ' + e.executionStats.totalDocsExamined);"
 ```
 
 ---
