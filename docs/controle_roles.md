@@ -14,6 +14,8 @@ Trois types d'utilisateurs sont prévus dans le projet :
 
 Cette séparation permet d'appliquer le principe de moindre privilège.
 
+Dans les commandes ci-dessous, les mots de passe sont indiqués sous forme de valeurs génériques. Les valeurs réelles sont définies dans le fichier `.env`, qui n'est pas versionné.
+
 ---
 
 ## 2. Création des utilisateurs
@@ -60,7 +62,7 @@ Le script `init-users.js` a bien été exécuté au démarrage de MongoDB.
 Commande utilisée :
 
 ```powershell
-docker exec projet5_mongodb mongosh -u admin -p admin_password --authenticationDatabase admin medical_db --eval "db.getUsers()"
+docker exec projet5_mongodb mongosh -u admin -p <mot_de_passe_admin> --authenticationDatabase admin medical_db --eval "db.getUsers()"
 ```
 
 Résultat observé :
@@ -84,7 +86,7 @@ Les deux utilisateurs ont bien été créés dans la base `medical_db`.
 Commande utilisée :
 
 ```powershell
-docker exec projet5_mongodb mongosh -u reader -p reader_password --authenticationDatabase medical_db medical_db --eval "db.patients.countDocuments()"
+docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db medical_db --eval "db.patients.countDocuments()"
 ```
 
 Résultat obtenu :
@@ -104,7 +106,7 @@ L'utilisateur `reader` peut lire les documents de la collection `patients`.
 Commande utilisée :
 
 ```powershell
-docker exec projet5_mongodb mongosh -u reader -p reader_password --authenticationDatabase medical_db medical_db --eval "db.patients.insertOne({test: true})"
+docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db medical_db --eval "db.patients.insertOne({test: true})"
 ```
 
 Résultat obtenu :
@@ -125,7 +127,7 @@ Le rôle lecture seule est donc correctement configuré.
 Commande utilisée :
 
 ```powershell
-docker exec projet5_mongodb mongosh -u migrator -p migrator_password --authenticationDatabase medical_db medical_db --eval "db.patients.insertOne({test_role: 'migrator'}); db.patients.deleteOne({test_role: 'migrator'}); db.patients.countDocuments()"
+docker exec projet5_mongodb mongosh -u migrator -p <mot_de_passe_migrator> --authenticationDatabase medical_db medical_db --eval "db.patients.insertOne({test_role: 'migrator'}); db.patients.deleteOne({test_role: 'migrator'}); db.patients.countDocuments()"
 ```
 
 Résultat obtenu :
