@@ -7,3 +7,4 @@ venv/
 *.log
 backups/
 *.archive
+presentation/captures/
