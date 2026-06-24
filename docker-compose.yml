@@ -18,19 +18,50 @@ services:
       - ./mongo-init:/docker-entrypoint-initdb.d:ro
     networks:
       - projet5_network
+    healthcheck:
+      test: >
+        mongosh --quiet
+        -u "$$MONGO_INITDB_ROOT_USERNAME"
+        -p "$$MONGO_INITDB_ROOT_PASSWORD"
+        --authenticationDatabase admin
+        --eval "db.adminCommand('ping')"
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   mongo-express:
     image: mongo-express:1.0.2
     container_name: projet5_mongo_express
     restart: unless-stopped
     depends_on:
-      - mongodb
+      mongodb:
+        condition: service_healthy
     ports:
       - "8081:8081"
     environment:
       ME_CONFIG_MONGODB_URL: mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@mongodb:27017/
       ME_CONFIG_BASICAUTH_USERNAME: ${MONGO_EXPRESS_USERNAME}
       ME_CONFIG_BASICAUTH_PASSWORD: ${MONGO_EXPRESS_PASSWORD}
+    networks:
+      - projet5_network
+
+  migrator:
+    image: python:3.11-slim
+    container_name: projet5_migrator
+    profiles:
+      - migration
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      MONGO_URI: mongodb://${MONGO_MIGRATOR_USERNAME}:${MONGO_MIGRATOR_PASSWORD}@mongodb:27017/${MONGO_DATABASE}?authSource=${MONGO_DATABASE}
+    command: >
+      sh -c "pip install --no-cache-dir -r requirements.txt &&
+             python scripts/migrate.py &&
+             python scripts/check_integrity.py"
     networks:
       - projet5_network
 

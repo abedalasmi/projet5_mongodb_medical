@@ -22,6 +22,7 @@ Les objectifs du projet sont les suivants :
 * migrer les données nettoyées vers MongoDB ;
 * lancer MongoDB avec Docker Compose ;
 * visualiser les données avec Mongo Express ;
+* exécuter la migration Python dans un conteneur Docker dédié ;
 * documenter le schéma de la base ;
 * mettre en place une authentification MongoDB ;
 * créer des rôles utilisateurs avec des droits séparés ;
@@ -75,23 +76,23 @@ projet5_mongodb_medical/
 
 Le fichier `.env` est utilisé localement mais n’est pas versionné dans Git.
 
-Les dossiers `backups/` et `presentation/captures/` sont également ignorés par Git, car ils peuvent contenir des fichiers locaux ou des données sensibles.
+Les dossiers `backups/` et `presentation/` sont également ignorés par Git, car ils peuvent contenir des fichiers locaux, des captures ou des données sensibles.
 
 ---
 
 ## 4. Technologies utilisées
 
-| Technologie    | Utilité                                               |
-| -------------- | ----------------------------------------------------- |
-| Python         | Lecture, nettoyage, contrôle et migration des données |
-| Pandas         | Manipulation du fichier CSV                           |
-| PyMongo        | Connexion et insertion des données dans MongoDB       |
-| python-dotenv  | Chargement des variables d’environnement              |
-| MongoDB        | Base de données NoSQL orientée documents              |
-| Mongo Express  | Interface web pour visualiser MongoDB                 |
-| Docker         | Conteneurisation des services                         |
-| Docker Compose | Lancement de MongoDB et Mongo Express                 |
-| Git            | Versionnement du projet                               |
+| Technologie    | Utilité                                                        |
+| -------------- | -------------------------------------------------------------- |
+| Python         | Lecture, nettoyage, contrôle et migration des données          |
+| Pandas         | Manipulation du fichier CSV                                    |
+| PyMongo        | Connexion et insertion des données dans MongoDB                |
+| python-dotenv  | Chargement des variables d’environnement                       |
+| MongoDB        | Base de données NoSQL orientée documents                       |
+| Mongo Express  | Interface web pour visualiser MongoDB                          |
+| Docker         | Conteneurisation des services                                  |
+| Docker Compose | Lancement de MongoDB, Mongo Express et du service de migration |
+| Git            | Versionnement du projet                                        |
 
 ---
 
@@ -117,13 +118,22 @@ git --version
 
 ## 6. Installation des dépendances Python
 
+Le projet peut être exécuté avec Docker, mais les dépendances Python peuvent aussi être installées localement pour lancer les scripts depuis la machine.
+
 Installer les librairies nécessaires avec :
 
 ```powershell
 py -m pip install -r requirements.txt
 ```
 
-Le fichier `requirements.txt` contient les dépendances Python nécessaires au projet.
+Le fichier `requirements.txt` contient les dépendances Python nécessaires au projet :
+
+```text
+pandas
+numpy
+pymongo
+python-dotenv
+```
 
 ---
 
@@ -164,35 +174,38 @@ L’utilisateur `migrator` est utilisé par le script Python pour insérer les d
 
 ---
 
-## 8. Lancement de MongoDB avec Docker Compose
+## 8. Lancement de l’environnement avec Docker Compose
 
-Lancer les services :
+Lancer les services principaux :
 
 ```powershell
 docker compose up -d
 ```
 
-Dans cette version du projet, Docker Compose lance :
+Dans cette version du projet, Docker Compose permet de gérer trois services :
 
-* MongoDB ;
-* Mongo Express.
+* `mongodb` : base de données MongoDB ;
+* `mongo-express` : interface web pour visualiser MongoDB ;
+* `migrator` : service Docker permettant d’exécuter le script Python de migration et le contrôle d’intégrité.
 
-Le script Python de migration est exécuté depuis la machine locale, avec les dépendances indiquées dans `requirements.txt`.
+Le service `migrator` utilise un profil Docker Compose nommé `migration`.
 
-Ce choix permet de garder une démonstration simple et facilement reproductible. Une amélioration possible serait d’ajouter un service Docker dédié à la migration pour exécuter le script directement dans un conteneur.
+Il n’est donc pas lancé automatiquement avec `docker compose up -d`, afin d’éviter de relancer la migration à chaque démarrage classique du projet.
 
-Vérifier que les conteneurs sont actifs :
+Vérifier que les services principaux sont actifs :
 
 ```powershell
 docker compose ps
 ```
 
-Les conteneurs attendus sont :
+Les conteneurs attendus après le démarrage classique sont :
 
 ```text
 projet5_mongodb
 projet5_mongo_express
 ```
+
+Le service `migrator` est lancé séparément lorsque l’on souhaite exécuter la migration.
 
 ---
 
@@ -218,11 +231,27 @@ Le script de migration se trouve dans :
 scripts/migrate.py
 ```
 
-Pour lancer la migration :
+Le projet contient également un service Docker Compose nommé `migrator`.
+
+Ce service permet d’exécuter le script Python de migration directement dans un conteneur Docker. Il utilise le même réseau Docker que MongoDB et se connecte au service `mongodb`.
+
+Avant de lancer la migration, démarrez MongoDB et Mongo Express :
 
 ```powershell
-py scripts\migrate.py
+docker compose up -d
 ```
+
+Pour exécuter la migration dans Docker :
+
+```powershell
+docker compose --profile migration up migrator
+```
+
+Cette commande exécute automatiquement :
+
+1. l’installation des dépendances Python ;
+2. le script `scripts/migrate.py` ;
+3. le script `scripts/check_integrity.py`.
 
 Le script effectue les étapes suivantes :
 
@@ -237,7 +266,25 @@ Le script effectue les étapes suivantes :
 9. transformation des lignes en documents MongoDB ;
 10. insertion dans la collection `patients` ;
 11. création des index ;
-12. vérification du nombre de documents insérés.
+12. vérification du nombre de documents insérés ;
+13. contrôle d’intégrité entre le CSV nettoyé et MongoDB.
+
+Résultat attendu :
+
+```text
+54966 documents insérés dans MongoDB.
+Cohérence CSV nettoyé / MongoDB : OK
+Contrôle d'intégrité terminé avec succès.
+```
+
+Le service `migrator` utilise un profil Docker Compose afin d’éviter de relancer la migration à chaque démarrage classique du projet.
+
+Il reste aussi possible d’exécuter la migration localement, après installation des dépendances Python :
+
+```powershell
+py scripts\migrate.py
+py scripts\check_integrity.py
+```
 
 ---
 
@@ -285,7 +332,9 @@ Le script se trouve dans :
 scripts/check_integrity.py
 ```
 
-Pour lancer le contrôle :
+Quand la migration est exécutée avec le service Docker `migrator`, le contrôle d’intégrité est lancé automatiquement après l’insertion des données.
+
+Il peut aussi être lancé localement avec la commande suivante :
 
 ```powershell
 py scripts\check_integrity.py
@@ -373,6 +422,8 @@ L’URI de connexion utilisée par le script Python est chargée depuis le fichi
 ```text
 MONGO_URI
 ```
+
+Lorsque la migration est exécutée dans Docker avec le service `migrator`, l’URI MongoDB est construite dans `docker-compose.yml` afin que le conteneur se connecte au service Docker `mongodb`.
 
 Cela évite d’écrire directement les identifiants dans le code Python.
 
@@ -519,7 +570,7 @@ Arrêter les conteneurs et supprimer le volume MongoDB :
 docker compose down -v
 ```
 
-Relancer les conteneurs :
+Relancer les services principaux :
 
 ```powershell
 docker compose up -d
@@ -531,22 +582,28 @@ Afficher les conteneurs actifs :
 docker compose ps
 ```
 
+Lancer la migration et le contrôle d’intégrité dans Docker :
+
+```powershell
+docker compose --profile migration up migrator
+```
+
+Cette commande exécute automatiquement :
+
+* `scripts/migrate.py` ;
+* `scripts/check_integrity.py`.
+
+Alternative locale, après installation des dépendances Python :
+
+```powershell
+py scripts\migrate.py
+py scripts\check_integrity.py
+```
+
 Afficher les logs MongoDB :
 
 ```powershell
 docker logs projet5_mongodb
-```
-
-Lancer la migration :
-
-```powershell
-py scripts\migrate.py
-```
-
-Lancer le contrôle d’intégrité :
-
-```powershell
-py scripts\check_integrity.py
 ```
 
 Afficher l’état Git :
@@ -585,14 +642,14 @@ Ces documents permettent de justifier la sécurité, la maintenance, l’intégr
 
 Limites actuelles :
 
-* le projet est exécuté localement pour la démonstration ;
+* le projet est exécuté en local pour la démonstration ;
 * les sauvegardes sont déclenchées manuellement ;
-* le script Python de migration est lancé depuis la machine locale ;
-* la partie AWS est documentée mais non déployée.
+* la partie AWS est documentée mais non déployée ;
+* les dépendances Python du service `migrator` sont installées au lancement du conteneur.
 
 Améliorations possibles :
 
-* ajouter un service Docker dédié au script de migration ;
+* créer une image Docker dédiée pour le service `migrator`, afin d’éviter de réinstaller les dépendances à chaque exécution ;
 * automatiser les sauvegardes MongoDB ;
 * ajouter davantage de tests automatisés ;
 * préparer une évolution vers AWS avec S3, DocumentDB, ECS et CloudWatch ;
