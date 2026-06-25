@@ -9,3 +9,4 @@ backups/
 *.archive
 presentation/captures/
 presentation/
+data/processed/
