@@ -10,3 +10,4 @@ backups/
 presentation/captures/
 presentation/
 data/processed/
+.pytest_cache/
