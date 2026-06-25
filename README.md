@@ -16,6 +16,7 @@ Les objectifs du projet sont les suivants :
 
 * lire un fichier CSV contenant des données médicales ;
 * contrôler la qualité et l’intégrité des données ;
+* ajouter des tests unitaires sur les fonctions critiques de migration ;
 * supprimer les doublons ;
 * nettoyer les noms de colonnes ;
 * convertir les colonnes de dates ;
@@ -39,13 +40,10 @@ Les objectifs du projet sont les suivants :
 ```text
 projet5_mongodb_medical/
 │
-├── backups/
-│   └── medical_db.archive
-│
 ├── data/
 │   ├── raw/
 │   │   └── healthcare_dataset.csv
-│   └── processed/
+│   └── processed/                            # généré automatiquement, ignoré par Git
 │       └── healthcare_dataset_clean.csv
 │
 ├── docs/
@@ -60,12 +58,12 @@ projet5_mongodb_medical/
 ├── mongo-init/
 │   └── init-users.js
 │
-├── presentation/
-│   └── captures/
-│
 ├── scripts/
 │   ├── migrate.py
 │   └── check_integrity.py
+│
+├── tests/
+│   └── test_migrate.py
 │
 ├── docker-compose.yml
 ├── requirements.txt
@@ -76,7 +74,7 @@ projet5_mongodb_medical/
 
 Le fichier `.env` est utilisé localement mais n’est pas versionné dans Git.
 
-Les dossiers `backups/` et `presentation/` sont également ignorés par Git, car ils peuvent contenir des fichiers locaux, des captures ou des données sensibles.
+Les dossiers `backups/`, `presentation/`, `data/processed/` et `.pytest_cache/` sont ignorés par Git, car ils correspondent à des fichiers locaux, des sauvegardes, des captures ou des résultats générés automatiquement. Le fichier source conservé dans Git est le CSV brut situé dans `data/raw/`.
 
 ---
 
@@ -93,6 +91,7 @@ Les dossiers `backups/` et `presentation/` sont également ignorés par Git, car
 | Docker         | Conteneurisation des services                                  |
 | Docker Compose | Lancement de MongoDB, Mongo Express et du service de migration |
 | Git            | Versionnement du projet                                        |
+| Pytest         | Tests unitaires des fonctions de migration                     |
 
 ---
 
@@ -129,11 +128,14 @@ py -m pip install -r requirements.txt
 Le fichier `requirements.txt` contient les dépendances Python nécessaires au projet :
 
 ```text
-pandas
-numpy
-pymongo
-python-dotenv
+pandas==2.2.2
+numpy==1.26.4
+pymongo==4.8.0
+python-dotenv==1.0.1
+pytest==8.2.2
 ```
+
+La dépendance `pytest` est utilisée uniquement pour exécuter les tests unitaires.
 
 ---
 
@@ -365,7 +367,40 @@ docs/controle_integrite.md
 
 ---
 
-## 13. Schéma de la base MongoDB
+## 13. Tests unitaires
+
+Des tests unitaires ont été ajoutés afin de vérifier les fonctions principales du script de migration avant l’exécution complète du pipeline.
+
+Les tests se trouvent dans :
+
+```text
+tests/test_migrate.py
+```
+
+Ils contrôlent notamment :
+
+* le nettoyage des noms de colonnes ;
+* la suppression des doublons ;
+* la transformation des lignes du DataFrame en documents MongoDB ;
+* la conversion des types Pandas et NumPy en types compatibles avec MongoDB.
+
+Lancer les tests unitaires avec :
+
+```powershell
+py -m pytest -q
+```
+
+Résultat attendu :
+
+```text
+4 passed
+```
+
+Ces tests complètent le contrôle d’intégrité global. Les tests unitaires valident les fonctions Python individuellement, tandis que le contrôle d’intégrité vérifie la cohérence finale entre le CSV nettoyé et la base MongoDB.
+
+---
+
+## 14. Schéma de la base MongoDB
 
 Le schéma de la base est documenté dans :
 
@@ -403,7 +438,7 @@ test_results
 
 ---
 
-## 14. Authentification MongoDB
+## 15. Authentification MongoDB
 
 MongoDB est lancé avec un utilisateur administrateur défini à partir des variables d’environnement.
 
@@ -429,7 +464,7 @@ Cela évite d’écrire directement les identifiants dans le code Python.
 
 ---
 
-## 15. Rôles utilisateurs
+## 16. Rôles utilisateurs
 
 Le projet utilise plusieurs utilisateurs MongoDB afin de limiter les droits selon les usages.
 
@@ -455,7 +490,7 @@ docs/controle_roles.md
 
 ---
 
-## 16. Requêtes MongoDB de contrôle
+## 17. Requêtes MongoDB de contrôle
 
 Des exemples de requêtes MongoDB sont documentés afin de montrer les opérations de base sur la collection `patients`.
 
@@ -480,7 +515,7 @@ L’utilisateur `reader` est limité à la lecture seule.
 
 ---
 
-## 17. Index créés
+## 18. Index créés
 
 Le script crée des index sur les champs suivants :
 
@@ -503,7 +538,7 @@ docs/controle_performances_index.md
 
 ---
 
-## 18. Sauvegarde et restauration
+## 19. Sauvegarde et restauration
 
 Une procédure de sauvegarde et de restauration MongoDB est documentée dans :
 
@@ -533,7 +568,7 @@ Ce dossier est ignoré par Git afin d’éviter de versionner des fichiers de sa
 
 ---
 
-## 19. Recherche AWS
+## 20. Recherche AWS
 
 Une recherche AWS est documentée dans :
 
@@ -556,7 +591,7 @@ Cette documentation permet d’expliquer comment le projet pourrait évoluer ver
 
 ---
 
-## 20. Commandes utiles
+## 21. Commandes utiles
 
 Arrêter les conteneurs sans supprimer les données :
 
@@ -593,6 +628,12 @@ Cette commande exécute automatiquement :
 * `scripts/migrate.py` ;
 * `scripts/check_integrity.py`.
 
+Lancer les tests unitaires :
+
+```powershell
+py -m pytest -q
+```
+
 Alternative locale, après installation des dépendances Python :
 
 ```powershell
@@ -620,7 +661,7 @@ git log --oneline --all
 
 ---
 
-## 21. Documents de contrôle
+## 22. Documents de contrôle
 
 Les procédures de contrôle et de maintenance sont documentées dans le dossier `docs`.
 
@@ -636,9 +677,11 @@ Les procédures de contrôle et de maintenance sont documentées dans le dossier
 
 Ces documents permettent de justifier la sécurité, la maintenance, l’intégrité, les performances et l’évolution possible du système de stockage.
 
+Le dossier `tests/` complète cette documentation en apportant une validation automatisée des fonctions principales du script de migration.
+
 ---
 
-## 22. Limites et améliorations possibles
+## 23. Limites et améliorations possibles
 
 Limites actuelles :
 
@@ -651,13 +694,13 @@ Améliorations possibles :
 
 * créer une image Docker dédiée pour le service `migrator`, afin d’éviter de réinstaller les dépendances à chaque exécution ;
 * automatiser les sauvegardes MongoDB ;
-* ajouter davantage de tests automatisés ;
+* étendre les tests automatisés avec des tests d’intégration supplémentaires ;
 * préparer une évolution vers AWS avec S3, DocumentDB, ECS et CloudWatch ;
 * renforcer la gestion des secrets dans un environnement cloud.
 
 ---
 
-## 23. Auteur
+## 24. Auteur
 
 Projet réalisé dans le cadre du parcours Data Engineer OpenClassrooms.
 
