@@ -26,23 +26,23 @@ Chaque ligne du fichier CSV nettoyé est transformée en un document MongoDB dan
 
 ## 4. Structure d’un document
 
-Exemple de document MongoDB prévu :
+Exemple de document MongoDB :
 
-```json
+```javascript
 {
   "name": "John Smith",
   "age": 45,
   "gender": "Male",
   "blood_type": "A+",
   "medical_condition": "Diabetes",
-  "date_of_admission": "2023-05-12",
+  "date_of_admission": ISODate("2023-05-12T00:00:00.000Z"),
   "doctor": "Dr. Brown",
   "hospital": "City Hospital",
   "insurance_provider": "Blue Cross",
   "billing_amount": 1200.50,
   "room_number": "305",
   "admission_type": "Emergency",
-  "discharge_date": "2023-05-20",
+  "discharge_date": ISODate("2023-05-20T00:00:00.000Z"),
   "medication": "Aspirin",
   "test_results": "Normal"
 }
@@ -50,23 +50,23 @@ Exemple de document MongoDB prévu :
 
 ## 5. Champs de la collection
 
-| Champ | Type prévu | Description |
-|---|---|---|
-| `name` | string | Nom du patient |
-| `age` | integer | Âge du patient |
-| `gender` | string | Genre du patient |
-| `blood_type` | string | Groupe sanguin |
-| `medical_condition` | string | Condition médicale principale |
-| `date_of_admission` | date | Date d'admission |
-| `doctor` | string | Médecin responsable |
-| `hospital` | string | Établissement hospitalier |
-| `insurance_provider` | string | Assurance du patient |
-| `billing_amount` | float | Montant facturé |
-| `room_number` | string | Numéro de chambre |
-| `admission_type` | string | Type d'admission |
-| `discharge_date` | date | Date de sortie |
-| `medication` | string | Médicament prescrit |
-| `test_results` | string | Résultat du test médical |
+| Champ                | Type prévu | Description                   |
+| -------------------- | ---------- | ----------------------------- |
+| `name`               | string     | Nom du patient                |
+| `age`                | integer    | Âge du patient                |
+| `gender`             | string     | Genre du patient              |
+| `blood_type`         | string     | Groupe sanguin                |
+| `medical_condition`  | string     | Condition médicale principale |
+| `date_of_admission`  | date       | Date d'admission              |
+| `doctor`             | string     | Médecin responsable           |
+| `hospital`           | string     | Établissement hospitalier     |
+| `insurance_provider` | string     | Assurance du patient          |
+| `billing_amount`     | float      | Montant facturé               |
+| `room_number`        | string     | Numéro de chambre             |
+| `admission_type`     | string     | Type d'admission              |
+| `discharge_date`     | date       | Date de sortie                |
+| `medication`         | string     | Médicament prescrit           |
+| `test_results`       | string     | Résultat du test médical      |
 
 ## 6. Choix de modélisation
 
@@ -80,14 +80,14 @@ Dans cette première version, une seule collection `patients` est utilisée afin
 
 Avant l'import dans MongoDB, les opérations suivantes ont été réalisées :
 
-- chargement du fichier CSV source ;
-- contrôle du nombre de lignes et de colonnes ;
-- vérification des valeurs manquantes ;
-- détection des doublons ;
-- suppression des doublons ;
-- nettoyage des noms de colonnes ;
-- conversion des colonnes de dates ;
-- export d'un fichier CSV nettoyé.
+* chargement du fichier CSV source ;
+* contrôle du nombre de lignes et de colonnes ;
+* vérification des valeurs manquantes ;
+* détection des doublons ;
+* suppression des doublons ;
+* nettoyage des noms de colonnes ;
+* conversion des colonnes de dates ;
+* export d'un fichier CSV nettoyé.
 
 ## 8. Index créés
 

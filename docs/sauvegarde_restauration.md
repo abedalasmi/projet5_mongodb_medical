@@ -107,7 +107,7 @@ Après la restauration, il faut vérifier que la collection `patients` contient 
 Commande utilisée :
 
 ```powershell
-docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db medical_db --eval "db.patients.countDocuments()"
+docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db --eval "db.getSiblingDB('medical_db').patients.countDocuments({})"
 ```
 
 Résultat attendu :
@@ -139,13 +139,14 @@ Cela évite de versionner des fichiers volumineux ou contenant potentiellement d
 
 ## 9. Synthèse
 
-| Étape | Commande principale | Objectif |
-|---|---|---|
-| Créer le dossier | `New-Item -ItemType Directory -Force -Path backups` | Préparer l'espace de sauvegarde |
-| Sauvegarder | `mongodump` | Exporter la base MongoDB |
-| Copier l'archive | `docker cp` | Récupérer la sauvegarde localement |
-| Restaurer | `mongorestore` | Réinjecter les données |
-| Vérifier | `countDocuments()` | Contrôler le nombre de documents |
+| Étape            | Commande principale                                 | Objectif                         |
+| ---------------- | --------------------------------------------------- | -------------------------------- |
+| Créer le dossier | `New-Item -ItemType Directory -Force -Path backups` | Préparer l’espace de sauvegarde  |
+| Sauvegarder      | `mongodump`                                         | Exporter la base MongoDB         |
+| Copier l’archive | `docker cp`                                         | Récupérer la sauvegarde en local |
+| Restaurer        | `mongorestore`                                      | Réinjecter les données           |
+| Vérifier         | `countDocuments()`                                  | Contrôler le nombre de documents |
+
 
 ---
 

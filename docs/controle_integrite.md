@@ -51,10 +51,10 @@ Dans ce projet :
 
 | Élément contrôlé   | Résultat           |
 | ------------------ | ------------------ |
-| CSV brut           | `55 500` lignes    |
+| CSV brut           | `55500` lignes    |
 | Doublons supprimés | `534`              |
-| CSV nettoyé        | `54 966` lignes    |
-| MongoDB            | `54 966` documents |
+| CSV nettoyé        | `54966` lignes    |
+| MongoDB            | `54966` documents |
 
 Le résultat montre que le nombre de documents insérés dans MongoDB correspond bien au nombre de lignes du fichier nettoyé.
 
@@ -65,7 +65,7 @@ Le résultat montre que le nombre de documents insérés dans MongoDB correspond
 Après la migration, le nombre de documents peut être vérifié avec la commande suivante :
 
 ```powershell
-docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db medical_db --eval "db.patients.countDocuments()"
+docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db --eval "db.getSiblingDB('medical_db').patients.countDocuments({})"
 ```
 
 Résultat attendu :

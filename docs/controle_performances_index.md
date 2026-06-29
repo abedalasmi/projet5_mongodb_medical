@@ -17,12 +17,13 @@ Les index permettent d'accélérer les recherches sur certains champs utilisés 
 
 ## 2. Base et collection concernées
 
-| Élément | Valeur |
-|---|---|
-| Base MongoDB | `medical_db` |
-| Collection | `patients` |
-| Nombre de documents | `54966` |
-| Conteneur MongoDB | `projet5_mongodb` |
+| Élément             | Valeur            |
+| ------------------- | ----------------- |
+| Base MongoDB        | `medical_db`      |
+| Collection          | `patients`        |
+| Nombre de documents | `54966`           |
+| Conteneur MongoDB   | `projet5_mongodb` |
+
 
 Dans les commandes ci-dessous, les mots de passe sont indiqués sous forme de valeurs génériques. Les valeurs réelles sont définies dans le fichier `.env`, qui n'est pas versionné.
 
@@ -48,7 +49,7 @@ Ces index ont été choisis car ils correspondent à des champs susceptibles d'�
 Commande utilisée :
 
 ```powershell
-docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db medical_db --eval "db.patients.getIndexes()"
+docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db --eval "db.getSiblingDB('medical_db').patients.getIndexes()"
 ```
 
 Résultat attendu :
@@ -73,7 +74,7 @@ Pour vérifier qu'un index est réellement utilisé, une requête a été exécu
 Commande utilisée :
 
 ```powershell
-docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db medical_db --eval "const e = db.patients.find({medical_condition: 'Cancer'}).explain('executionStats'); printjson(e.queryPlanner.winningPlan); print('Documents retournés : ' + e.executionStats.nReturned); print('Documents examinés : ' + e.executionStats.totalDocsExamined);"
+docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db --eval "const e = db.getSiblingDB('medical_db').patients.find({ medical_condition: 'Cancer' }).explain('executionStats'); printjson(e.queryPlanner.winningPlan); print('Documents retournés : ' + e.executionStats.nReturned); print('Documents examinés : ' + e.executionStats.totalDocsExamined);"
 ```
 
 ---
@@ -124,16 +125,17 @@ Dans ce projet, l'utilisation de `IXSCAN` montre que l'index est bien pris en co
 
 ## 9. Synthèse du contrôle
 
-| Élément contrôlé | Résultat | Statut |
-|---|---|---|
-| Index sur `name` | Présent | Validé |
-| Index sur `medical_condition` | Présent | Validé |
-| Index sur `date_of_admission` | Présent | Validé |
-| Index sur `hospital` | Présent | Validé |
-| Requête sur `medical_condition` | Utilise `IXSCAN` | Validé |
-| Index utilisé | `medical_condition_1` | Validé |
-| Documents retournés | `9140` | Validé |
-| Documents examinés | `9140` | Validé |
+| Élément contrôlé                | Résultat              | Statut |
+| ------------------------------- | --------------------- | ------ |
+| Index sur `name`                | Présent               | Validé |
+| Index sur `medical_condition`   | Présent               | Validé |
+| Index sur `date_of_admission`   | Présent               | Validé |
+| Index sur `hospital`            | Présent               | Validé |
+| Requête sur `medical_condition` | Utilise `IXSCAN`      | Validé |
+| Index utilisé                   | `medical_condition_1` | Validé |
+| Documents retournés             | `9140`                | Validé |
+| Documents examinés              | `9140`                | Validé |
+
 
 ---
 

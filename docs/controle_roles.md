@@ -6,11 +6,12 @@ L'objectif de ce contrôle est de vérifier que les utilisateurs MongoDB dispose
 
 Trois types d'utilisateurs sont prévus dans le projet :
 
-| Utilisateur | Rôle MongoDB | Objectif |
-|---|---|---|
-| admin | administrateur | Gérer la base MongoDB |
-| migrator | readWrite | Exécuter la migration des données |
-| reader | read | Consulter les données en lecture seule |
+| Utilisateur | Rôle MongoDB   | Objectif                               |
+| ----------- | -------------- | -------------------------------------- |
+| `admin`     | administrateur | Gérer la base MongoDB                  |
+| `migrator`  | `readWrite`    | Exécuter la migration des données      |
+| `reader`    | `read`         | Consulter les données en lecture seule |
+
 
 Cette séparation permet d'appliquer le principe de moindre privilège.
 
@@ -62,7 +63,7 @@ Le script `init-users.js` a bien été exécuté au démarrage de MongoDB.
 Commande utilisée :
 
 ```powershell
-docker exec projet5_mongodb mongosh -u admin -p <mot_de_passe_admin> --authenticationDatabase admin medical_db --eval "db.getUsers()"
+docker exec projet5_mongodb mongosh -u admin -p <mot_de_passe_admin> --authenticationDatabase admin --eval "db.getSiblingDB('medical_db').getUsers()"
 ```
 
 Résultat observé :
@@ -86,7 +87,7 @@ Les deux utilisateurs ont bien été créés dans la base `medical_db`.
 Commande utilisée :
 
 ```powershell
-docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db medical_db --eval "db.patients.countDocuments()"
+docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db --eval "db.getSiblingDB('medical_db').patients.countDocuments({})"
 ```
 
 Résultat obtenu :
@@ -106,7 +107,7 @@ L'utilisateur `reader` peut lire les documents de la collection `patients`.
 Commande utilisée :
 
 ```powershell
-docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db medical_db --eval "db.patients.insertOne({test: true})"
+docker exec projet5_mongodb mongosh -u reader -p <mot_de_passe_reader> --authenticationDatabase medical_db --eval "db.getSiblingDB('medical_db').patients.insertOne({ test: true })"
 ```
 
 Résultat obtenu :
@@ -127,7 +128,7 @@ Le rôle lecture seule est donc correctement configuré.
 Commande utilisée :
 
 ```powershell
-docker exec projet5_mongodb mongosh -u migrator -p <mot_de_passe_migrator> --authenticationDatabase medical_db medical_db --eval "db.patients.insertOne({test_role: 'migrator'}); db.patients.deleteOne({test_role: 'migrator'}); db.patients.countDocuments()"
+docker exec projet5_mongodb mongosh -u migrator -p <mot_de_passe_migrator> --authenticationDatabase medical_db --eval "db.getSiblingDB('medical_db').patients.insertOne({ test_role: 'migrator' }); db.getSiblingDB('medical_db').patients.deleteOne({ test_role: 'migrator' }); db.getSiblingDB('medical_db').patients.countDocuments({})"
 ```
 
 Résultat obtenu :
@@ -145,14 +146,15 @@ Le document de test a ensuite été supprimé, ce qui explique que le nombre tot
 
 ## 8. Synthèse des contrôles
 
-| Contrôle | Résultat | Statut |
-|---|---|---|
-| Création de `migrator` | Utilisateur créé | Validé |
-| Création de `reader` | Utilisateur créé | Validé |
-| Lecture avec `reader` | 54966 documents lus | Validé |
-| Écriture avec `reader` | Refusée | Validé |
-| Écriture avec `migrator` | Autorisée | Validé |
-| Suppression du document de test | Autorisée | Validé |
+| Contrôle                        | Résultat               | Statut |
+| ------------------------------- | ---------------------- | ------ |
+| Création de `migrator`          | Utilisateur créé       | Validé |
+| Création de `reader`            | Utilisateur créé       | Validé |
+| Lecture avec `reader`           | `54966` documents lus  | Validé |
+| Écriture avec `reader`          | Refusée                | Validé |
+| Écriture avec `migrator`        | Autorisée              | Validé |
+| Suppression du document de test | Autorisée              | Validé |
+
 
 ---
 
